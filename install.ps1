@@ -48,3 +48,20 @@ New-HardLinkChecked -Path $dstDir -Target $tgtPath
 $tgtPath = (Get-Item ".\config\vscode\settings.json").FullName
 $dstDir = "$env:APPDATA\Code\User"
 New-HardLinkChecked -Path $dstDir -Target $tgtPath
+
+Write-Host "Installing VSCode extensions"
+$tgtPath = (Get-Item ".\config\vscode\install_extensions.sh").FullName
+$dstPath  = (Get-Item ".\config\vscode\install_extensions.ps1").FullName
+Copy-Item -Destination $dstPath -Path $tgtPath
+& "$dstPath"
+$instalScript
+
+# Vim (cannot hard link directories)
+Write-Host "Setting up vim config"
+$tgtPath = (Get-Item ".\config\vim").FullName
+$dstDir = "$HOME\.vim"
+Copy-Item -Recurse -ErrorAction SilentlyContinue -Destination $dstDir -Path $tgtPath
+
+$tgtPath = (Get-Item ".\config\vim\vimrc").FullName
+$dstDir = "$HOME\.vimrc"
+New-HardLinkChecked -Path $dstDir -Target $tgtPath

@@ -1,6 +1,9 @@
 # Ignore local configs
 config/git/config-local
 
+# Ignore autogen files
+config/vscode/install_extensions.ps1
+
 # Ignore 3rd party managed files and directories
 config/nvim/plugin/packer_compiled.lua
 config/nvim/lazy-lock.json
