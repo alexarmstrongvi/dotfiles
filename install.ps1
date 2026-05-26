@@ -22,13 +22,18 @@ function New-HardLinkChecked {
         Write-Host "Target path already exists. Consider renaming: $Path"
         return
     }
+    $parent = Split-Path -Path $Path -Parent
+    if (-Not (Test-Path $parent -PathType Container)) {
+        Write-Host "Target path parent directory does not exist: $parent"
+        return
+    }
     # Write-Host "Creating hard link from $Target to $Path"
     cmd /c mklink /H "$Path" "$Target"
 }
 
 # Powershell dotfiles
 $tgtPath = (Get-Item ".\windows\Microsoft.PowerShell_profile.ps1").FullName
-# NB: $PROFILE may not exist yet
+# NB: $PROFILE may not exist yet if VS Code is not installed
 $dstDir = [System.IO.Path]::GetDirectoryName([System.IO.Path]::GetDirectoryName($PROFILE))
 
 $dstPath = Join-Path -Path $dstDir -ChildPath "PowerShell/Microsoft.PowerShell_profile.ps1"
