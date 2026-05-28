@@ -31,6 +31,15 @@ function New-HardLinkChecked {
     cmd /c mklink /H "$Path" "$Target"
 }
 
+# XDG env vars not supported on windows so do text replace on all files with
+# these variables
+$xdgConfig = (Join-Path $PWD "config") -replace '\\', '/'
+$settingsFile = Join-Path $PWD "config\vscode\settings.json"
+(Get-Content $settingsFile -Raw) `
+  -replace '\$XDG_CONFIG_HOME', $xdgConfig |
+  Set-Content $settingsFile -Encoding utf8
+
+
 # Powershell dotfiles
 $tgtPath = (Get-Item ".\windows\Microsoft.PowerShell_profile.ps1").FullName
 # NB: $PROFILE may not exist yet if VS Code is not installed
@@ -61,12 +70,21 @@ Copy-Item -Destination $dstPath -Path $tgtPath
 & "$dstPath"
 $instalScript
 
-# Vim (cannot hard link directories)
-Write-Host "Setting up vim config"
-$tgtPath = (Get-Item ".\config\vim").FullName
-$dstDir = "$HOME\.vim"
-Copy-Item -Recurse -ErrorAction SilentlyContinue -Destination $dstDir -Path $tgtPath
+# Vim (cannot use hard links)
+$dotfiles = Join-Path $HOME "dotfiles"
+$vimPath = ($dotfiles -replace '\\', '/') + "/config/vim"
 
-$tgtPath = (Get-Item ".\config\vim\vimrc").FullName
-$dstDir = "$HOME\.vimrc"
-New-HardLinkChecked -Path $dstDir -Target $tgtPath
+$bootstrap = @"
+let s:dotvim = '$vimPath'
+
+execute 'set runtimepath^=' . fnameescape(s:dotvim)
+execute 'set runtimepath+=' . fnameescape(s:dotvim . '/after')
+
+execute 'source ' . fnameescape(s:dotvim . '/vimrc')
+"@
+
+Set-Content "$HOME\.vimrc" $bootstrap -Encoding utf8
+# Git Bash on Windows looks in U:\ drive
+if (Test-Path "U:\") {
+    Set-Content "U:\.vimrc" $bootstrap -Encoding utf8
+}
