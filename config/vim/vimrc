@@ -11,24 +11,23 @@ if empty($XDG_CONFIG_HOME) | let $XDG_CONFIG_HOME = $HOME."/.config"      | endi
 if empty($XDG_DATA_HOME)   | let $XDG_DATA_HOME   = $HOME."/.local/share" | endif
 if empty($XDG_STATE_HOME)  | let $XDG_STATE_HOME  = $HOME."/.local/state" | endif
 
+" Vim config folder. Normally ~/.config/vim, but fall
+" back to the folder containing this vimrc so plugins in pack/ are still found
+" when ~/.config/vim doesn't exist (e.g. Windows, where install.ps1 writes a
+" ~/.vimrc that sources ~/dotfiles/config/vim/vimrc directly)
+let s:vimdir = $XDG_CONFIG_HOME . '/vim'
+if !isdirectory(s:vimdir)
+    let s:vimdir = expand('<sfile>:p:h')
+endif
+
 if !has('nvim')
-    set runtimepath^=$XDG_CONFIG_HOME/vim
-    " set runtimepath+=$XDG_DATA_HOME/vim
-    if v:version < 800
-        " Plugin paths had not been standardized yet
-        set runtimepath+=$XDG_CONFIG_HOME/vim/pack/myplugins/start/*
-        set runtimepath+=$XDG_CONFIG_HOME/vim/pack/myplugins/opt/*
-    endif
-    set runtimepath+=$XDG_CONFIG_HOME/vim/after
+    execute 'set runtimepath^=' . fnameescape(s:vimdir)
+    execute 'set packpath^=' . fnameescape(s:vimdir)
 
-    " set packpath^=$XDG_DATA_HOME/vim,$XDG_CONFIG_HOME/vim
-    " set packpath+=$XDG_CONFIG_HOME/vim/after,$XDG_DATA_HOME/vim/after
-
-    set directory=$XDG_STATE_HOME/vim/swap   | call mkdir(&directory, 'p', 0700)
-    set backupdir=$XDG_STATE_HOME/vim/backup | call mkdir(&backupdir, 'p', 0700)
-    set undodir=$XDG_STATE_HOME/vim/undo     | call mkdir(&undodir,   'p', 0700)
-    " set viewdir=$XDG_STATE_HOME/vim/view     | call mkdir(&viewdir,   'p', 0700)
-    " set viminfofile=$XDG_STATE_HOME/vim/viminfo
+    " see :help 'directory' and :help 'backupdir' (backupdir '//' needs 8.1.0251)
+    set directory=$XDG_STATE_HOME/vim/swap//   | call mkdir(&directory, 'p', 0700)
+    set backupdir=$XDG_STATE_HOME/vim/backup// | call mkdir(&backupdir, 'p', 0700)
+    set undodir=$XDG_STATE_HOME/vim/undo       | call mkdir(&undodir,   'p', 0700)
 endif
 
 " Set location of netrw cache files (e.g. .netrwhist)
@@ -55,17 +54,15 @@ filetype plugin on
 " Always prompt user before executing command that could lose unsaved changes
 set confirm
 
-" Turn off bell sounds when errors occur, instead use visual indicator
-if exists('belloff')
-    set belloff=all
-endif
+" Turn off bell sounds when errors occur
+set belloff=all
 
-" Override the 'ignorecase' option if the search pattern contains uppercase
-" characters
-set smartcase
+" Ignore case in text search but override the 'ignorecase' option if the search
+" pattern contains uppercase characters
+set ignorecase smartcase
 
 " Enable the use of the mouse (e.g. scrolling)
-set mouse="a"
+set mouse=a
 
 " Configure command-line completion (i.e. command-mode)
 " 1st tab) Complete as much as possible
@@ -162,7 +159,7 @@ set colorcolumn=+1
 set laststatus=2
 
 " Show select whitespace characters
-if v:version >= 800
+if has('nvim') || has('patch-8.2.2454')
     set listchars=lead:.,tab:-->
 else
     set listchars=precedes:.,tab:->
@@ -184,7 +181,7 @@ syntax enable
 " Enables 24-bit RGB color in the TUI
 " Note: Messes up colors on terminal emulators and multiplexers that don't
 " support true colors
-if exists('termguicolors')
+if exists('+termguicolors') && $COLORTERM =~# 'truecolor\|24bit'
     set termguicolors
 endif
 
@@ -200,17 +197,17 @@ colorscheme gruvbox
 " colorscheme jellybeans
 " colorscheme codedark
 
-" Set color terminal (cterm) colors for highlight-groups
+" Set color terminal (cterm) and gui colors for highlight-groups
 " No background for normal text
-highlight Normal ctermbg=NONE
+highlight Normal ctermbg=NONE guibg=NONE
 " No background for implied vim characters not actually in the text
-highlight NonText ctermbg=NONE
+highlight NonText ctermbg=NONE guibg=NONE
 " Reverse fg and bg colors when highlighting. No added background color
-highlight Visual cterm=reverse ctermbg=NONE
+highlight Visual cterm=reverse ctermbg=NONE gui=reverse guibg=NONE
 " Set the bg and fg colors of folds to a dark grey
-highlight Folded ctermbg=234 ctermfg=243
+highlight Folded ctermbg=234 ctermfg=243 guibg=#1c1c1c guifg=#767676
 " Set the cursorline highlight to a dark color that is not distracting
-highlight CursorLine ctermbg=233
+highlight CursorLine ctermbg=233 guibg=#121212
 
 " }}}
 " Custom functions {{{
@@ -231,11 +228,12 @@ endfunction
 
 function! Smart_TabComplete()
     " See https://vim.fandom.com/wiki/Smart_mapping_for_tab_completion
-    " Get text of current line
-    let line = getline('.')
-    " from the start of the current line to one character right of the cursor
-    let substr = strpart(line, -1, col('.')+1)
-    " word till cursor
+    " Deviation from wiki: the wiki's strpart(line, -1, col('.')+1) includes
+    " the character under the cursor, so <Tab> right after a word followed by
+    " a space inserted a tab instead of completing.
+    " Text from the start of the line up to (not including) the cursor
+    let substr = strpart(getline('.'), 0, col('.') - 1)
+    " Word right before the cursor
     let substr = matchstr(substr, "[^ \t]*$")
     if (strlen(substr)==0)
         " nothing to match on empty string
@@ -257,22 +255,20 @@ function! Smart_TabComplete()
     endif
 endfunction
 
-function! SmoothScroll(up)
-    " See https://stackoverflow.com/questions/4064651/what-is-the-best-way-to-do-smooth-scrolling-in-vim
-    if a:up
-        let scrollaction="\<C-y>"
-    else
-        let scrollaction="\<C-e>"
-    endif
-    exec "normal " . scrollaction
-    redraw
-    let counter=1
-    while counter<&scroll
-        let counter+=1
-        sleep 10m
+" Scroll half a page (or [count] lines) one line at a time
+" See https://stackoverflow.com/questions/4064651/what-is-the-best-way-to-do-smooth-scrolling-in-vim
+function! SmoothScroll(up, count) abort
+    let l:action = a:up ? "\<C-y>" : "\<C-e>"
+    for l:i in range(a:count ? a:count : &scroll)
+        let l:top = line('w0')
+        exec 'normal! ' . l:action
+        " Stop once the view can't move any further
+        if line('w0') == l:top
+            break
+        endif
         redraw
-        exec "normal " . scrollaction
-    endwhile
+        sleep 10m
+    endfor
 endfunction
 
 " }}}
@@ -318,8 +314,11 @@ nnoremap <leader>b :ls<CR>:buffer<Space>
 " 9. The black hole register          "_
 " 10. Last search pattern register    "/
 
-" Paste over word, keeping pasted word in ". register
-nnoremap <leader>dp "_diwP
+" Paste over word without overwriting the unnamed ("") register, so the same
+" text can be pasted repeatedly. Visual-mode P puts without yanking the replaced
+" text (Vim 8.2.4242+). 
+" see :help v_P
+nnoremap <leader>dp viwP
 
 " Copy to system clipboard ("y)
 nnoremap <leader>y "+y
@@ -343,11 +342,18 @@ nnoremap <leader>le :Lexplore <CR>
 nnoremap <leader>co :copen<CR>
 nnoremap <leader>cnn :cnext<CR>
 nnoremap <leader>cpp :cprevious<CR>
-nnoremap <leader>cnf :cnext<CR>
-nnoremap <leader>cpf :cprevious<CR>
+nnoremap <leader>cnf :cnfile<CR>
+nnoremap <leader>cpf :cpfile<CR>
 
 " Swap word under cursor with next word, preserving any characters between them
-nnoremap >w :s/\(\w*\)\%#\(\w\+\)\([^0-9A-Za-z_]\+\)\(\w\+\)/\4\3\1\2/<CR><C-o>h
+" winsaveview - helps keep cursor in original location
+" keeppatterns - prevents overwriting last search
+command! SwapWords
+    \ let s:view = winsaveview()
+    \ | keeppatterns substitute/\(\w*\)\%#\(\w\+\)\([^0-9A-Za-z_]\+\)\(\w\+\)/\4\3\1\2/e
+    \ | call winrestview(s:view)
+
+nnoremap <leader>sw :SwapWords<CR>
 
 " Toggle paste mode to avoid any autoformatting effects (e.g. indentation)
 if !has('nvim') " Not supported by neovim
@@ -367,12 +373,49 @@ if !has('nvim')
 endif
 
 " Simulate smooth scrolling
-nnoremap <C-u> :call SmoothScroll(1)<Enter>
-nnoremap <C-d> :call SmoothScroll(0)<Enter>
+nnoremap <silent> <C-u> :<C-u>call SmoothScroll(1, v:count)<CR>
+nnoremap <silent> <C-d> :<C-u>call SmoothScroll(0, v:count)<CR>
 
 " }}}
 " Plugins {{{
 " ==============================================================================
+
+" Helper methods
+
+" True if the submodule has been cloned (uninitialized ones are empty)
+function! s:IsCloned(name) abort
+    return !empty(globpath(&packpath, 'pack/myplugins/opt/' . a:name . '/*'))
+endfunction
+
+function! s:IsBuiltIn(name) abort
+    return !empty(globpath(&packpath, 'pack/dist/opt/' . a:name ))
+endfunction
+
+augroup startup_messages
+    autocmd!
+augroup END
+
+command! -nargs=1 EchoMsgAfterStartup autocmd startup_messages VimEnter * echomsg <args>
+
+" Load every opt plugin if cloned
+if !has('nvim')
+    for s:dir in globpath(&packpath, 'pack/myplugins/opt/*', 1, 1)
+        let s:name = fnamemodify(s:dir, ':t')
+        if s:name ==# 'vim-commentary' " Special handling below
+            continue
+        endif
+        execute 'packadd!' s:name
+    endfor
+
+    " Add comment toggling plugins (if needed)
+    if s:IsBuiltIn('comment')
+        packadd! comment
+    elseif s:IsCloned('vim-commentary') " Fallback to tpope plugin
+        packadd! vim-commentary
+    else
+        EchoMsgAfterStartup 'Missing comment toggling. Run: git submodule update --init pack/myplugins/opt/vim-commentary'
+    endif
+endif
 
 " Netrw file explorer (built-in but technically a plugin)
 " Disable banner
@@ -386,20 +429,36 @@ let g:netrw_browse_split = 0
 " Keep vim's current directory the same as netrw's browsing directory.
 " Otherwise, '%' creates files in the folder vim is started in
 let g:netrw_keepdir = 0
-" Buffer settings (default = noma nomod nonu nowrap ro nobl
+" Buffer settings (default = noma nomod nonu nowrap ro nobl)
 let g:netrw_bufsettings = 'noma nomod nu nowrap ro nobl'
 
-" Tabular plugin
-if !has('nvim')
-    noremap <leader>= :Tabularize<Space>/
-endif
 
-" TODO
-" New text objects:
-" - Line
-" - Camel case words: CamelCaseMotion
-" - Function arguments: argtextobj
-" - Underscore separated words:
+if !has('nvim')
+    " Tabular - align text by character
+    noremap <leader>= :Tabularize<Space>/
+
+    " Airline - More feature-full vim status bar
+    if s:IsCloned('vim-airline')
+        set noshowmode
+
+        let g:airline_theme                        = 'gruvbox'
+        let g:airline_extensions                   = ['branch']
+
+        let g:airline#extensions#branch#vcs_checks = []
+        let g:airline#extensions#default#layout    = [['a', 'b', 'c'], ['x']]
+
+        let g:airline_section_a                    = '%{get(w:, "airline_current_mode", "NORMAL")}'
+        let g:airline_section_c                    = '%<%f%m'
+        let g:airline_section_x                    = '%{&filetype}'
+        let g:airline_skip_empty_sections          = 1
+
+        let g:airline_symbols                      = {'branch': 'git:'}
+    endif
+
+    " TODO
+    " * nerdtree - file explore
+    " * vim-mundo - undo viewer
+endif
 
 " }}}
 " Modeline {{{
