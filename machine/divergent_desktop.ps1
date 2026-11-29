@@ -3,59 +3,81 @@
 #
 # Run through the main install script from the repo root:
 #   powershell -ExecutionPolicy Bypass -File .\install.ps1 -Machine divergent_desktop
-# Safe to re-run.
+# Assumes a clean setup (Vim/Neovim not yet run). Safe to re-run.
 ################################################################################
 
-# On this machine HOME is unset and HOMEDRIVE+HOMEPATH is U:\ (a network
-# drive), so Vim and Neovim treat U:\ as home (see :help $HOME-windows), while
-# PowerShell's $HOME is the local C:\Users\<me>.
-$vimHome = "$env:HOMEDRIVE$env:HOMEPATH"
-Write-Host "Vim/Neovim home folder: $vimHome"
+# Set an environment variable for this user account. 'User' scope needs no
+# admin and is saved permanently, but only programs started afterwards see it,
+# so close all terminals (including Windows Terminal itself) afterwards.
+# On this machine each Get/SetEnvironmentVariable call takes 10-30s, so log
+# progress and timings
+function Set-UserEnvVar {
+    param (
+        [Parameter(Mandatory=$true)]
+        [string]$Name,
+
+        [Parameter(Mandatory=$true)]
+        [string]$Value
+    )
+    $timer = [System.Diagnostics.Stopwatch]::StartNew()
+    Write-Host "Reading user env var $Name (can take 10-30s)..."
+    $current = [Environment]::GetEnvironmentVariable($Name, 'User')
+    Write-Host "    done in $([int]$timer.Elapsed.TotalSeconds)s"
+    if ($current -eq $Value) {
+        Write-Host "    already set to $Value"
+        return
+    }
+    if ($current) {
+        Write-Host "    WARNING: Not changing $Name. Already set to: $current"
+        return
+    }
+    $timer.Restart()
+    Write-Host "Setting user env var $Name = $Value (can take 10-30s)..."
+    [Environment]::SetEnvironmentVariable($Name, $Value, 'User')
+    Write-Host "    done in $([int]$timer.Elapsed.TotalSeconds)s (close all terminals to use it)"
+}
+
+#-------------------------------------------------------------------------------
+# Home folder
+#-------------------------------------------------------------------------------
+# Vim, Neovim, Git and Git Bash use %HOME% as the home folder if it is set,
+# otherwise %HOMEDRIVE%%HOMEPATH% (see :help $HOME-windows). On this machine
+# that is U:\, a slow network drive. Set HOME to the local profile folder
+# (C:\Users\<me>, the same folder PowerShell's $HOME uses) so their files stay
+# local, e.g. Vim's .vimrc, viminfo and vimfiles folder, ~\.gitconfig, ~\.ssh
+# for Git's ssh, Git Bash's .bashrc and history.
+# Python, pip and conda use %USERPROFILE% (already C:\Users\<me>), not HOME.
+$newHome = $env:USERPROFILE  # C:\Users\<me>
+Set-UserEnvVar -Name HOME -Value $newHome
 
 #-------------------------------------------------------------------------------
 # XDG data/state/cache folders
 #-------------------------------------------------------------------------------
-# If these are unset, the vimrc defaults them to <home>\.local\... (U:\), which
-# would put Vim's swap/undo/backup files on the network drive. Neovim's
-# stdpath() also follows them, so its plugins (lazy.nvim) and language servers
-# (Mason) would go there too. Point them at the local user profile instead.
+# With HOME set, the vimrc would default these to the same folders anyway, but
+# only once it runs. Without them, Neovim puts its swap, undo and shada files in
+# %LOCALAPPDATA%\nvim-data at startup, then its plugins, Mason servers and
+# backups under ~\.local after the vimrc sets them (stdpath() follows these
+# variables). Setting them beforehand keeps all of Neovim's files under ~\.local
 # XDG_CONFIG_HOME is not set here: the PowerShell profile sets it for
 # PowerShell sessions only (windows\Microsoft.Powershell_profile.ps1)
-$xdgVars = [ordered]@{
-    XDG_DATA_HOME  = "$env:USERPROFILE\.local\share"
-    XDG_STATE_HOME = "$env:USERPROFILE\.local\state"
-    XDG_CACHE_HOME = "$env:USERPROFILE\.cache"
-}
-foreach ($name in $xdgVars.Keys) {
-    $value   = $xdgVars[$name]
-    $current = [Environment]::GetEnvironmentVariable($name, 'User')
-    if ($current -eq $value) {
-        continue
-    }
-    if ($current) {
-        Write-Host "WARNING: Not changing user env var $name. Already set to: $current"
-        continue
-    }
-    # 'User' scope is saved for this account (no admin needed) and applies to
-    # programs started after this, so open a new terminal afterwards
-    [Environment]::SetEnvironmentVariable($name, $value, 'User')
-    Write-Host "Set user env var $name = $value (open a new terminal to use it)"
-}
+Set-UserEnvVar -Name XDG_DATA_HOME  -Value "$newHome\.local\share"
+Set-UserEnvVar -Name XDG_STATE_HOME -Value "$newHome\.local\state"
+Set-UserEnvVar -Name XDG_CACHE_HOME -Value "$newHome\.cache"
 
 #-------------------------------------------------------------------------------
-# Check Vim will read the .vimrc that install.ps1 wrote to U:\
+# Check Vim will read the .vimrc that install.ps1 wrote to ~\.vimrc
 #-------------------------------------------------------------------------------
 # Vim uses the first of: $VIMINIT, <home>\_vimrc, <home>\.vimrc,
 # <home>\vimfiles\vimrc, $VIM\_vimrc (see :help vimrc), so only VIMINIT or a
 # _vimrc in the home folder can hide <home>\.vimrc
-$vimrc = Join-Path $vimHome ".vimrc"
+$vimrc = Join-Path $newHome ".vimrc"
 if (-Not (Test-Path $vimrc)) {
-    Write-Host "WARNING: $vimrc not found. Copy it from $HOME\.vimrc"
+    Write-Host "WARNING: $vimrc not found. Re-run install.ps1"
 }
 if ($env:VIMINIT) {
     Write-Host "WARNING: VIMINIT is set, so Vim will ignore $vimrc. VIMINIT = $env:VIMINIT"
 }
-$underscoreVimrc = Join-Path $vimHome "_vimrc"
+$underscoreVimrc = Join-Path $newHome "_vimrc"
 if (Test-Path $underscoreVimrc) {
     Write-Host "WARNING: Vim will read $underscoreVimrc instead of $vimrc. Rename it to use these dotfiles"
 }
