@@ -3,8 +3,8 @@
 -- Preferred that configuration be moved to it's own file
 local lazy = require('lazy')
 
--- Shared Vim config folder (config/vim in the dotfiles repo)
-local vimdir = vim.env.XDG_CONFIG_HOME .. "/vim"
+-- Shared Vim config folder. Set in init.vim
+local vimdir = vim.g.vimdir
 local vim_start_plugins = vimdir .. "/pack/myplugins/start"
 
 local specs = {
