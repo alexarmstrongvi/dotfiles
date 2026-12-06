@@ -338,6 +338,12 @@ nnoremap <leader>re :Rexplore<CR>
 " - Creates new files in current directory instead of netrw directory
 nnoremap <leader>le :Lexplore <CR>
 
+" File system management
+" :e %% -> :e /path/to/current/buffer/
+cnoremap <expr> %% getcmdtype() == ":" ? expand ('%:h') . '/' : '%%'
+" Start a new file next to the current buffer
+nnoremap <leader>nf :e %:h/
+
 " Quickfix list
 nnoremap <leader>co :copen<CR>
 nnoremap <leader>cnn :cnext<CR>
@@ -426,9 +432,9 @@ let g:netrw_liststyle = 0
 let g:netrw_winsize = 20
 " Behavior when selecting a file (default 0)
 let g:netrw_browse_split = 0
-" Keep vim's current directory the same as netrw's browsing directory.
-" Otherwise, '%' creates files in the folder vim is started in
-let g:netrw_keepdir = 0
+" Keep CWD fixed to project root (where vim was opened) 
+let g:netrw_keepdir = 1
+set noautochdir
 " Buffer settings (default = noma nomod nonu nowrap ro nobl)
 let g:netrw_bufsettings = 'noma nomod nu nowrap ro nobl'
 

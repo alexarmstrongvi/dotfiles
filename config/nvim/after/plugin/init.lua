@@ -123,6 +123,8 @@ vim.keymap.set('n', "<leader>cf",
     { desc = "Format" }
 )
 
+require("hardtime").setup()
+
 --------------------------------------------------------------------------------
 local telescope = require("telescope")
 telescope.setup{
@@ -164,7 +166,6 @@ require("nvim-navic").setup {
 vim.o.winbar = "%{%v:lua.require'nvim-navic'.get_location()%}"
 
 require('gitsigns').setup {
-    word_diff = true,
     on_attach = function(bufnr)
         local gitsigns = require('gitsigns')
 

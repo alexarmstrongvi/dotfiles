@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "include": ["$env{HOME}/.cmake/presets.json"],
+  "configurePresets": [
+    {
+      "name": "dev-strict",
+      "inherits": "default",
+      "hidden": false,
+      "cacheVariables": {
+        "CMAKE_CXX_FLAGS": "-Weverything"
+      }
+    }
+  ]
+}

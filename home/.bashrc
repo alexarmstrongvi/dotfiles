@@ -54,14 +54,6 @@ export SHELL
 # Update PATH
 export PATH=$HOME/.local/bin:$PATH
 
-# Enable 256-color terminal
-if [ -n "$TMUX" ]; then
-    export TERM='screen-256color'
-else
-    # Tell programs the current terminal supports xterm's 256 color palette
-    # Works even if current terminal is not xterm
-    export TERM='xterm-256color'
-fi
 # Make color output default for bash commands
 # - 'ls'
 # FreeBSD and MacOSX uses CLICOLOR and LSCOLOR. Linux uses LS_COLOR

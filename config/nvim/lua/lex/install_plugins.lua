@@ -31,6 +31,13 @@ local specs = {
     -- Autoformatting
     'stevearc/conform.nvim',
 
+    -- Force me to use good vim habits
+    {
+        "m4xshen/hardtime.nvim",
+        lazy = false,
+        dependencies = { "MunifTanjim/nui.nvim" },
+    },
+
     ----------------------------------------------------------------------------
     --- UI
     ----------------------------------------------------------------------------
