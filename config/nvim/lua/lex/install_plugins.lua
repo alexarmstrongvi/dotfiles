@@ -65,6 +65,11 @@ local specs = {
         'folke/todo-comments.nvim',
         dependencies = { 'nvim-lua/plenary.nvim' },
     },
+    -- Render markdown in the buffer (headings, checkboxes, bold, etc.)
+    {
+        'MeanderingProgrammer/render-markdown.nvim',
+        dependencies = { 'nvim-treesitter/nvim-treesitter', 'nvim-mini/mini.icons' },
+    },
     -- Show pending keybinds
     { 'folke/which-key.nvim', event = 'VimEnter' },
 

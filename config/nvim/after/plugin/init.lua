@@ -32,6 +32,8 @@ treesitter.install({
     "bash",
     "cmake",
     "diff",
+    "markdown",
+    "markdown_inline",
     "git_rebase",
     "gitcommit",
     -- "gitignore",
@@ -187,6 +189,10 @@ require('gitsigns').setup {
 require('todo-comments').setup {
     signs = false,
 }
+
+-- Defaults: rendered in normal mode, raw text on the cursor line / in insert
+-- mode. Checkboxes, headings, bold, etc. need no extra setup
+require('render-markdown').setup {}
 
 --------------------------------------------------------------------------------
 --- Editing
