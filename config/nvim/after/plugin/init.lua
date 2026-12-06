@@ -192,7 +192,11 @@ require('todo-comments').setup {
 
 -- Defaults: rendered in normal mode, raw text on the cursor line / in insert
 -- mode. Checkboxes, headings, bold, etc. need no extra setup
-require('render-markdown').setup {}
+require('render-markdown').setup {
+    html = { enabled = false },
+    latex = { enabled = false },
+}
+
 
 --------------------------------------------------------------------------------
 --- Editing
