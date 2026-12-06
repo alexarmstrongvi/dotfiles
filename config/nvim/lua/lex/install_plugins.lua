@@ -47,8 +47,11 @@ local specs = {
     -- Statusline (See `:help lualine.txt`)
     {
         'nvim-lualine/lualine.nvim',
-        dependencies = { 'nvim-tree/nvim-web-devicons' },
+        dependencies = { 'nvim-mini/mini.icons' },
     },
+    -- Icons for telescope, which-key, etc. Mocks nvim-web-devicons (see
+    -- after/plugin/init.lua) so plugins that expect it keep working
+    { 'nvim-mini/mini.icons', version = '*', enabled = vim.g.have_nerd_font },
     -- Add indentation guides (i.e. vertical lines identifying code blocks)
     -- See `:help ibl`
     'lukas-reineke/indent-blankline.nvim',
@@ -98,7 +101,7 @@ local specs = {
         version = '*',
         dependencies = {
             'nvim-lua/plenary.nvim',
-            { 'nvim-tree/nvim-web-devicons', enabled = vim.g.have_nerd_font },
+            { 'nvim-mini/mini.icons', enabled = vim.g.have_nerd_font },
             -- Fuzzy Finder Algorithm which requires local dependencies to be built.
             {
                 'nvim-telescope/telescope-fzf-native.nvim',

@@ -127,7 +127,7 @@ alias ll='ls -FGlAhpa'
  # Tally up occurances in output
 alias tally='sort | uniq -c | sort -rn'
 # Disk usage of folders/files in pwd
-alias dupwd="du -a -h -d 1 | sort -hr"
+alias dupwd="du -A -h -d 1 | sort -hr"
 # Activate virtual environments
 alias activate="source $HOME/.local/bin/activate.sh"
 
