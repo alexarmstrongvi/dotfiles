@@ -54,14 +54,6 @@ export SHELL
 # Update PATH
 export PATH=$HOME/.local/bin:$PATH
 
-# Enable 256-color terminal
-if [ -n "$TMUX" ]; then
-    export TERM='screen-256color'
-else
-    # Tell programs the current terminal supports xterm's 256 color palette
-    # Works even if current terminal is not xterm
-    export TERM='xterm-256color'
-fi
 # Make color output default for bash commands
 # - 'ls'
 # FreeBSD and MacOSX uses CLICOLOR and LSCOLOR. Linux uses LS_COLOR
@@ -135,7 +127,7 @@ alias ll='ls -FGlAhpa'
  # Tally up occurances in output
 alias tally='sort | uniq -c | sort -rn'
 # Disk usage of folders/files in pwd
-alias dupwd="du -a -h -d 1 | sort -hr"
+alias dupwd="du -A -h -d 1 | sort -hr"
 # Activate virtual environments
 alias activate="source $HOME/.local/bin/activate.sh"
 

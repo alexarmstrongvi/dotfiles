@@ -15,16 +15,12 @@ brew "fd"
 brew "graphviz"
 # LLVM's OpenMP runtime library
 brew "libomp"
-# Ambitious Vim-fork focused on extensibility and agility
-brew "neovim"
 # Platform built on V8 to build network applications
 brew "node"
 # Python
 brew "uv"
 # Search tool like grep and The Silver Searcher
 brew "ripgrep"
-# Safe, concurrent, practical language
-brew "rust"
 # Terminal multiplexer with VT100/ANSI terminal emulation
 brew "screen"
 # Terminal multiplexer
@@ -33,27 +29,3 @@ brew "tmux"
 brew "tree"
 # Vi 'workalike' with many additional features
 brew "vim"
-# Desktop client for Android Messages
-cask "android-messages"
-# Compact TeX distribution as alternative to the full TeX Live / MacTeX
-cask "basictex"
-# Web browser focusing on privacy
-cask "brave-browser"
-# Voice and text chat software
-cask "discord"
-# Client for the Google Drive storage service
-cask "google-drive"
-# Note-taking tool for networked thought
-cask "roam-research"
-# Music streaming service
-cask "spotify"
-# Video game digital distribution service
-cask "steam"
-# To-do list
-cask "todoist"
-# Open-source code editor
-cask "visual-studio-code"
-# Desktop client for WhatsApp
-cask "whatsapp"
-# Video communication and virtual meeting platform
-cask "zoom"

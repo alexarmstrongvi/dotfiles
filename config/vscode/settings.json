@@ -17,7 +17,7 @@
     },
     "files.trimTrailingWhitespace": true,
     // Workbench
-    "workbench.colorTheme": "Default Dark+",
+    "workbench.colorTheme": "Dark+",
     "workbench.startupEditor": "none",
     "workbench.sideBar.location": "right",
     // Features - Notebook
@@ -53,14 +53,6 @@
     // CMake
     "cmake.configureOnOpen": false,
     "cmake.configureOnEdit": false,
-    // Julia
-    "terminal.integrated.commandsToSkipShell": [
-        "language-julia.interrupt",
-    ],
-    "julia.enableTelemetry": true,
-    "julia.symbolCacheDownload": true,
-    "julia.executablePath": "/opt/homebrew/bin/julia",
-    "julia.enableCrashReporter": true,
     // Copilot
     "github.copilot.advanced": {
         "authProvider": "github"
@@ -71,4 +63,6 @@
         "markdown": false,
         "scminput": false
     },
+    // Claude
+    "claudeCode.preferredLocation": "panel",
 }

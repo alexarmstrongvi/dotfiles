@@ -18,3 +18,4 @@ vim.g.have_nerd_font = true
 require('lex.plugin_manager_bootstrap')
 require('lex.install_plugins')
 require('lex.remap')
+require('lex.checkhealth_suppress_certain_warnings')

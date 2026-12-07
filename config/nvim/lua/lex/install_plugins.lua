@@ -31,6 +31,13 @@ local specs = {
     -- Autoformatting
     'stevearc/conform.nvim',
 
+    -- Force me to use good vim habits
+    {
+        "m4xshen/hardtime.nvim",
+        lazy = false,
+        dependencies = { "MunifTanjim/nui.nvim" },
+    },
+
     ----------------------------------------------------------------------------
     --- UI
     ----------------------------------------------------------------------------
@@ -40,8 +47,11 @@ local specs = {
     -- Statusline (See `:help lualine.txt`)
     {
         'nvim-lualine/lualine.nvim',
-        dependencies = { 'nvim-tree/nvim-web-devicons' },
+        dependencies = { 'nvim-mini/mini.icons' },
     },
+    -- Icons for telescope, which-key, etc. Mocks nvim-web-devicons (see
+    -- after/plugin/init.lua) so plugins that expect it keep working
+    { 'nvim-mini/mini.icons', version = '*', enabled = vim.g.have_nerd_font },
     -- Add indentation guides (i.e. vertical lines identifying code blocks)
     -- See `:help ibl`
     'lukas-reineke/indent-blankline.nvim',
@@ -54,6 +64,11 @@ local specs = {
     {
         'folke/todo-comments.nvim',
         dependencies = { 'nvim-lua/plenary.nvim' },
+    },
+    -- Render markdown in the buffer (headings, checkboxes, bold, etc.)
+    {
+        'MeanderingProgrammer/render-markdown.nvim',
+        dependencies = { 'nvim-treesitter/nvim-treesitter', 'nvim-mini/mini.icons' },
     },
     -- Show pending keybinds
     { 'folke/which-key.nvim', event = 'VimEnter' },
@@ -91,7 +106,7 @@ local specs = {
         version = '*',
         dependencies = {
             'nvim-lua/plenary.nvim',
-            { 'nvim-tree/nvim-web-devicons', enabled = vim.g.have_nerd_font },
+            { 'nvim-mini/mini.icons', enabled = vim.g.have_nerd_font },
             -- Fuzzy Finder Algorithm which requires local dependencies to be built.
             {
                 'nvim-telescope/telescope-fzf-native.nvim',

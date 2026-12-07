@@ -3,8 +3,9 @@
 ################################################################################
 # Set PATH, MANPATH, etc., for Homebrew.
 eval "$(/opt/homebrew/bin/brew shellenv)"
-PATH="${PATH}:${HOME}/.local/bin"
+PATH="${PATH}:${HOME}/dev/bin" # local development packages
 PATH="${PATH}:${HOME}/.ghcup/bin" # Haskell GHCup (not managed by homebrew)
+PATH="${PATH}:${HOME}/.local/bin"
 export PATH
 
 # Set project folders for activate_tmux_session

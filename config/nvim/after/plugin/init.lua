@@ -32,6 +32,8 @@ treesitter.install({
     "bash",
     "cmake",
     "diff",
+    "markdown",
+    "markdown_inline",
     "git_rebase",
     "gitcommit",
     -- "gitignore",
@@ -127,6 +129,14 @@ vim.keymap.set('n', "<leader>cf",
     end,
     { desc = "Format" }
 )
+
+require("hardtime").setup()
+
+--------------------------------------------------------------------------------
+if vim.g.have_nerd_font then
+    require("mini.icons").setup()
+    MiniIcons.mock_nvim_web_devicons()
+end
 
 --------------------------------------------------------------------------------
 local telescope = require("telescope")
@@ -245,6 +255,14 @@ vim.api.nvim_create_autocmd("FileType", {
 require('todo-comments').setup {
     signs = false,
 }
+
+-- Defaults: rendered in normal mode, raw text on the cursor line / in insert
+-- mode. Checkboxes, headings, bold, etc. need no extra setup
+require('render-markdown').setup {
+    html = { enabled = false },
+    latex = { enabled = false },
+}
+
 
 --------------------------------------------------------------------------------
 --- Editing
