@@ -9,6 +9,33 @@ Set-PSReadLineKeyHandler -Key Tab -Function MenuComplete
 Set-PSReadLineKeyHandler -Key 'Ctrl+u' -Function BackwardKillLine
 Set-PSReadLineKeyHandler -Key 'Ctrl+k' -Function KillLine
 
+# Interactive syntax highlighting
+if (Get-Command Set-PSReadLineOption -ErrorAction SilentlyContinue) {
+    Set-PSReadLineOption -Colors @{
+        Default            = 'White'
+        Command            = 'Cyan'
+        Parameter          = 'Gray'
+        String             = 'Green'
+        Variable           = 'Yellow'
+        Operator           = 'Gray'
+        Keyword            = 'Magenta'
+        Number             = 'White'
+        Type               = 'Cyan'
+        Member             = 'White'
+        Comment            = 'DarkGray'
+        Error              = 'Red'
+        Emphasis           = 'Cyan'
+        ContinuationPrompt = 'Gray'
+    }
+}
+
+# PowerShell 7.2+ output formatting
+if ($PSVersionTable.PSVersion -ge [version]'7.2') {
+    $PSStyle.FileInfo.Directory    = $PSStyle.Foreground.BrightCyan
+    $PSStyle.FileInfo.SymbolicLink = $PSStyle.Foreground.BrightMagenta
+    $PSStyle.FileInfo.Executable   = $PSStyle.Foreground.BrightGreen
+}
+
 function prompt {
     "[$(Get-Date -Format 'HH:mm:ss')] $(Get-Location)`r`n> "
 }

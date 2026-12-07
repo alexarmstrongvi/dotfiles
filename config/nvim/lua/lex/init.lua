@@ -7,8 +7,9 @@ vim.opt.backupdir = vim.fn.stdpath('state') .. "/backup//"
 vim.fn.mkdir(vim.opt.backupdir:get()[1], "p")
 
 -- Python setup
-vim.g.python3_host_prog = vim.fn.stdpath('data') .. "/pyvenv/bin/python"
-
+local venv = vim.fn.stdpath('data') .. "/pyvenv"
+local python_rel_path = vim.fn.has('win32') == 1 and "/Scripts/python.exe" or "/bin/python"
+vim.g.python3_host_prog = venv .. python_rel_path
 -- Nerd fonts
 vim.g.have_nerd_font = true
 

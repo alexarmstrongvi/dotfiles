@@ -6,7 +6,7 @@ select = ["ALL"]
 preview = true # Enable unstable rules in preview
 ignore = [
     # see https://docs.astral.sh/ruff/rules/
-    ######################################## 
+    ########################################
     # pycodestyle
     # - Removing multiple spaces (prevents alignment)
     "E203",
@@ -16,7 +16,7 @@ ignore = [
     "E251",
     "E271",
     "E272",
-    ######################################## 
+    ########################################
     # pydocstyle
     "D100",  # Missing docstring in public module
     "D101",  # Missing docstring in public class
@@ -26,14 +26,14 @@ ignore = [
     "D107",  # Missing docstring in __init__
     "D203",  # One blank line before class docstring
     "D213",  # Multi-line summary second line
-    ######################################## 
+    ########################################
     # flake8
     "G004",  # Logging f-string
-    ######################################## 
+    ########################################
     # Security (flake8-bandit)
     "S101", # Use of assert detected
     "S311", # Standard pseudo-random generators are not suitable for cry
-    ######################################## 
+    ########################################
     # Miscellaneous
     "ANN401", # Dynamically typed expressions (typing.Any) are disallowed
     "CPY001", # Checks for the absence of copyright notices

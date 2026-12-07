@@ -149,7 +149,8 @@ return {
                 -----------------
                 'bashls',        -- Bash (a.k.a. bash-language-server)
                 'clangd',        -- C, C++
-                'cmake',         -- CMake (a.k.a. cmake-language-server)
+                'neocmake',      -- CMake (a.k.a. neocmakelsp). Prebuilt binary,
+                                 -- unlike cmake-language-server which needs Python
                 'yamlls',        -- YAML (a.k.a yaml-language-server)
                 'rust_analyzer', -- Rust
                 'lua_ls',        -- Lua (a.k.a. lua-language-server, sumneko_lua)

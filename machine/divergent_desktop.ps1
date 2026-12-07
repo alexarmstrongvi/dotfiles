@@ -20,7 +20,7 @@ function Set-UserEnvVar {
         [string]$Value
     )
     $timer = [System.Diagnostics.Stopwatch]::StartNew()
-    Write-Host "Reading user env var $Name (can take 10-30s)..."
+    Write-Host "Reading user env var $Name"
     $current = [Environment]::GetEnvironmentVariable($Name, 'User')
     Write-Host "    done in $([int]$timer.Elapsed.TotalSeconds)s"
     if ($current -eq $Value) {

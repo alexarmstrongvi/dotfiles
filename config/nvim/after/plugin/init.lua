@@ -1,4 +1,4 @@
---------------------------------------------------------------------------------
+--------------------------------------------------------------------------------init.lua
 -- Neovim colorschemes
 vim.cmd.colorscheme('vscode')
 -- vim.cmd.colorscheme('tokyonight') -- Not Working
@@ -86,6 +86,11 @@ require('blink.cmp').setup {
     -- (Default) Only show the documentation popup when manually triggered
     completion = { documentation = { auto_show = false } },
 
+    -- Use Neovim's built-in command-line completion (set by 'wildmode' in the
+    -- vimrc: 1st Tab completes the common prefix, 2nd lists, 3rd+ cycles).
+    -- blink's cmdline <Tab> instead accepts the first match immediately
+    cmdline = { enabled = false },
+
     -- Default list of enabled providers defined so that you can extend it
     -- elsewhere in your config, without redefining it, due to `opts_extend`
     sources = {
@@ -125,18 +130,49 @@ vim.keymap.set('n', "<leader>cf",
 
 --------------------------------------------------------------------------------
 local telescope = require("telescope")
-telescope.setup{
-    pickers = {
-        find_files = {
-            find_command = {
-                "rg",
-                "--files",
-                "--hidden",
-                "--glob=!**/.git/*",
+local telescope_actions = require("telescope.actions")
+local rg_args = {
+    "--hidden",
+    "--no-ignore",
+    "--glob=!**/.git/**",
+    "--glob=!build*/**",
+}
+
+telescope.setup {
+    defaults = {
+        path_display = { "truncate" },
+        history = {
+            limit = 100,
+            cycle_wrap = true,
+        },
+        mappings = {
+            i = {
+                ["<C-Up>"] = telescope_actions.cycle_history_prev,
+                ["<C-Down>"] = telescope_actions.cycle_history_next,
             },
         },
     },
+    pickers = {
+        find_files = {
+            find_command = vim.list_extend(
+                { "rg", "--files" },
+                rg_args
+            ),
+        },
+        live_grep = {
+            additional_args = function()
+                return vim.deepcopy(rg_args)
+            end,
+        },
+    },
 }
+
+vim.api.nvim_create_autocmd("User", {
+    pattern = "TelescopePreviewerLoaded",
+    callback = function()
+        vim.opt_local.foldenable = false
+    end,
+})
 pcall(telescope.load_extension, 'fzf')
 local builtin = require("telescope.builtin")
 vim.keymap.set("n", "<leader>ff", builtin.find_files, { desc = "Telescope find files" })
@@ -148,6 +184,7 @@ vim.keymap.set("n", "<leader>fs", builtin.grep_string, { desc = "Telescope grep 
 --------------------------------------------------------------------------------
 require('lualine').setup {
     options = {
+        path = 1, -- relative path (to CWD)
         icons_enabled = false,
         theme = 'auto',
         component_separators = '|',
@@ -164,7 +201,6 @@ require("nvim-navic").setup {
 vim.o.winbar = "%{%v:lua.require'nvim-navic'.get_location()%}"
 
 require('gitsigns').setup {
-    word_diff = true,
     on_attach = function(bufnr)
         local gitsigns = require('gitsigns')
 
@@ -177,6 +213,35 @@ require('gitsigns').setup {
         map('n', '<leader>hd', gitsigns.diffthis)
     end
 }
+-- Resize diff windows to fit contents of file tree buffer
+vim.api.nvim_create_autocmd("FileType", {
+    pattern = "gitsigns-diff",
+    callback = function(args)
+        vim.schedule(function()
+            local win = vim.fn.bufwinid(args.buf)
+            if win == -1 then
+                return
+            end
+
+            local width = 0
+            for _, line in ipairs(
+                vim.api.nvim_buf_get_lines(args.buf, 0, -1, false)
+            ) do
+                width = math.max(width, vim.fn.strwidth(line))
+            end
+
+            vim.wo[win].wrap = false
+            vim.api.nvim_win_set_width(win, width + 10)
+            vim.wo[win].winfixwidth = true
+
+            -- Equally split remaining window width between file diff views
+            vim.api.nvim_win_call(win, function()
+                vim.cmd("wincmd =")
+            end)
+        end)
+    end,
+})
+
 require('todo-comments').setup {
     signs = false,
 }
