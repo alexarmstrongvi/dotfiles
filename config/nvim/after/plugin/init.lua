@@ -200,6 +200,10 @@ require('lualine').setup {
         component_separators = '|',
         section_separators = '',
     },
+    sections = {
+        -- Flags leftover "TMP" stashes made by the safe pull / branch switch
+        lualine_x = { require('lex.git').statusline, 'encoding', 'fileformat', 'filetype' },
+    },
 }
 require("ibl").setup() -- a.k.a. indent-blankline.nvim
 require("nvim-navic").setup {
@@ -212,45 +216,11 @@ vim.o.winbar = "%{%v:lua.require'nvim-navic'.get_location()%}"
 
 require('gitsigns').setup {
     on_attach = function(bufnr)
-        local gitsigns = require('gitsigns')
-
-        local function map(mode, l, r, opts)
-            opts = opts or {}
-            opts.buffer = bufnr
-            vim.keymap.set(mode, l, r, opts)
-        end
-
-        map('n', '<leader>hd', gitsigns.diffthis)
+        require('lex.git').on_attach(bufnr)
     end
 }
--- Resize diff windows to fit contents of file tree buffer
-vim.api.nvim_create_autocmd("FileType", {
-    pattern = "gitsigns-diff",
-    callback = function(args)
-        vim.schedule(function()
-            local win = vim.fn.bufwinid(args.buf)
-            if win == -1 then
-                return
-            end
-
-            local width = 0
-            for _, line in ipairs(
-                vim.api.nvim_buf_get_lines(args.buf, 0, -1, false)
-            ) do
-                width = math.max(width, vim.fn.strwidth(line))
-            end
-
-            vim.wo[win].wrap = false
-            vim.api.nvim_win_set_width(win, width + 10)
-            vim.wo[win].winfixwidth = true
-
-            -- Equally split remaining window width between file diff views
-            vim.api.nvim_win_call(win, function()
-                vim.cmd("wincmd =")
-            end)
-        end)
-    end,
-})
+-- <leader>g keymaps, stash-wrapped pull/switch and TMP stash statusline marker
+require('lex.git').setup()
 
 require('todo-comments').setup {
     signs = false,

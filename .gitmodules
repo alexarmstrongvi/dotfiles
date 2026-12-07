@@ -25,3 +25,6 @@
 [submodule "config/vim/pack/myplugins/opt/vim-fugitive"]
 	path = config/vim/pack/myplugins/opt/vim-fugitive
 	url = https://github.com/tpope/vim-fugitive.git
+[submodule "config/vim/pack/myplugins/opt/vim-rhubarb"]
+	path = config/vim/pack/myplugins/opt/vim-rhubarb
+	url = https://github.com/tpope/vim-rhubarb.git

@@ -6,6 +6,7 @@ local lazy = require('lazy')
 -- Shared Vim config folder. Set in init.vim
 local vimdir = vim.g.vimdir
 local vim_start_plugins = vimdir .. "/pack/myplugins/start"
+local vim_opt_plugins = vimdir .. "/pack/myplugins/opt"
 
 local specs = {
     -- Language Server Protocol (LSP) configuration and plugins
@@ -97,9 +98,12 @@ local specs = {
     -- Undo Tree
     -- 'mbbill/undotree',
 
-    -- Git integration
-    -- 'tpope/vim-fugitive',
-    -- 'tpope/vim-rhubarb'
+    -- Git integration (:Git, :GBrowse). Loaded from the same submodules Vim
+    -- uses (pack/myplugins/opt) so both editors share one copy; see the note
+    -- above on `dir` plugins. Update the submodules with git, not lazy.
+    { dir = vim_opt_plugins .. "/vim-fugitive" },
+    { dir = vim_opt_plugins .. "/vim-rhubarb",
+        dependencies = { dir = vim_opt_plugins .. "/vim-fugitive" } },
 
     -- Fuzzy finder
     { 'nvim-telescope/telescope.nvim',

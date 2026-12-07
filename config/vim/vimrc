@@ -326,11 +326,25 @@ vnoremap <leader>y "+y
 
 " Open netrw explorers from the directory of the current file
 nnoremap <leader>e :Explore<CR>
-nnoremap <leader>he :50Hexplore<CR>
 nnoremap <leader>se :50Sexplore<CR>
 nnoremap <leader>ve :50Vexplore!<CR>
 nnoremap <leader>te :Texplore<CR>
 nnoremap <leader>re :Rexplore<CR>
+
+" Git (vim-fugitive, vim-rhubarb). Same keys as Neovim, which redefines these
+" and adds hunk/picker/stash-wrapped maps in lua/lex/git.lua
+nnoremap <leader>gg :Git<CR>
+nnoremap <leader>gd :Gvdiffsplit<CR>
+nnoremap <leader>gD :Git diff<CR>
+nnoremap <leader>gH :Git diff HEAD<CR>
+nnoremap <leader>gc :Git commit<CR>
+nnoremap <leader>gC :Git commit --amend<CR>
+nnoremap <leader>gf :Git fetch --all --prune<CR>
+nnoremap <leader>gp :Git pull<CR>
+nnoremap <leader>gP :Git push<CR>
+nnoremap <leader>go :GBrowse<CR>
+xnoremap <leader>go :GBrowse<CR>
+
 " Left explorer [:Lex] in Vim 8+:
 " - Toggles explorer open and closed instead of opening up multiple explorers
 " - Opens to current directory, not current file's directory

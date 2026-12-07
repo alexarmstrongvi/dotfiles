@@ -40,3 +40,25 @@
 [push]
     autoSetupRemote = true
 
+[rebase]
+    # Rebases (fugitive cF/rf, pull --rebase) refuse a dirty tree; I always have
+    # local-only edits, so stash and restore them around the rebase
+    autoStash = true
+
+[fetch]
+    # Drop remote-tracking branches deleted on the remote
+    prune = true
+
+[rerere]
+    # Record conflict resolutions and replay them when the same conflict
+    # recurs (e.g. repeated stash pops of the same local-only edits)
+    enabled = true
+    autoUpdate = true
+
+[merge]
+    # Show the common ancestor in conflict markers
+    conflictStyle = zdiff3
+
+[diff]
+    algorithm = histogram
+
